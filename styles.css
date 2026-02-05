@@ -1,0 +1,134 @@
+/* Container for the entire popup */
+.ipa-helper-popup {
+  position: absolute;
+  z-index: 10000;
+  background: #664860; /* Dark theme background */
+  color: #ffffff;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-width: 200px;
+  max-width: 300px;
+  pointer-events: auto;
+}
+
+/* Overall layout container */
+.ipa-container {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top section: Word and Play button */
+.ipa-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+/* Word title style */
+.ipa-word {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+/* Stacked phonetic area (Human on top, IPA below) */
+.ipa-symbol-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Row for the Human-friendly phonetic */
+.ipa-row-easy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Row for the accurate IPA */
+.ipa-row-raw {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.6; /* Dimmed to make it secondary */
+}
+
+/* Accent tag [US/UK] */
+.ipa-accent-tag {
+  font-size: 10px;
+  background: #444;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #bbb;
+  font-weight: bold;
+}
+
+/* Human-friendly phonetic text */
+.ipa-symbol-easy {
+  font-size: 14px;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* Accurate IPA text */
+.ipa-symbol-raw {
+  font-size: 12px;
+  color: #4db8ff; /* Light blue for distinction */
+  font-family: "Lucida Sans Unicode", "Arial Unicode MS", sans-serif;
+}
+
+/* Labels for "Human" and "IPA" */
+.ipa-label {
+  font-size: 9px;
+  background: #333;
+  padding: 0 3px;
+  border-radius: 2px;
+  color: #888;
+  text-transform: uppercase;
+}
+
+/* Play Button Styling */
+.ipa-play-btn {
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  /* CHANGE CURSOR TO POINTER ON HOVER */
+  cursor: pointer; 
+  
+  /* SMOOTH TRANSITION FOR HOVER EFFECTS */
+  transition: all 0.2s ease;
+  pointer-events: auto;
+}
+
+/* Visual feedback when hovering over the speaker */
+.ipa-play-btn:hover {
+  background: #3a3a3a;
+  border-color: #666;
+  transform: scale(1.1); /* Slight enlargement */
+}
+
+/* Visual feedback when clicking the speaker */
+.ipa-play-btn:active {
+  transform: scale(0.95); /* Button-press effect */
+  background: #444;
+}
+
+/* Ensure the rest of the popup feels professional */
+.ipa-helper-popup {
+  user-select: none; /* Prevents accidental text selection while clicking buttons */
+  cursor: default;   /* Keeps the standard arrow for the popup body */
+}
+
+.ipa-word {
+  user-select: text; /* Allows user to still copy the word if needed */
+}

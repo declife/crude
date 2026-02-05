@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { width: 200px; padding: 10px; font-family: sans-serif; }
+    h3 { margin: 0 0 10px 0; font-size: 16px; }
+    .option { margin-bottom: 8px; }
+    label { cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    #status { color: green; font-size: 12px; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <h3>口音设置</h3>
+  <div class="option">
+    <label>
+      <input type="radio" name="accent" value="us" checked>
+       美式英语 (US)
+    </label>
+  </div>
+  <div class="option">
+    <label>
+      <input type="radio" name="accent" value="uk">
+       英式英语 (UK)
+    </label>
+  </div>
+  <div id="status">设置已保存!</div>
+  <script src="popup.js"></script>
+</body>
+</html>
