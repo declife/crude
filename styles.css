@@ -42,36 +42,42 @@
   gap: 4px;
 }
 
-/* Row for the Human-friendly phonetic */
-.ipa-row-easy {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 /* Row for the accurate IPA */
 .ipa-row-raw {
   display: flex;
   align-items: center;
   gap: 6px;
-  opacity: 0.6; /* Dimmed to make it secondary */
 }
 
-/* Accent tag [US/UK] */
-.ipa-accent-tag {
+/* Accent toggle [US|UK] */
+.ipa-accent-toggle {
+  display: flex;
+  gap: 2px;
+  margin-left: 2px;
+}
+
+.ipa-accent-btn {
   font-size: 10px;
-  background: #444;
-  padding: 1px 4px;
-  border-radius: 3px;
-  color: #bbb;
   font-weight: bold;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid #555;
+  background: #2a2a2a;
+  color: #888;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  line-height: 1.4;
 }
 
-/* Human-friendly phonetic text */
-.ipa-symbol-easy {
-  font-size: 14px;
-  color: #ffffff;
-  font-weight: 500;
+.ipa-accent-btn:hover {
+  background: #3a3a3a;
+  color: #ccc;
+}
+
+.ipa-accent-btn.active {
+  background: #4a90d9;
+  border-color: #4a90d9;
+  color: #fff;
 }
 
 /* Accurate IPA text */
@@ -93,34 +99,32 @@
 
 /* Play Button Styling */
 .ipa-play-btn {
-  background: #2a2a2a;
-  border: 1px solid #444;
+  background: linear-gradient(135deg, #4a90d9, #6a5acd);
+  border: none;
   border-radius: 50%;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  /* CHANGE CURSOR TO POINTER ON HOVER */
-  cursor: pointer; 
-  
-  /* SMOOTH TRANSITION FOR HOVER EFFECTS */
-  transition: all 0.2s ease;
+  cursor: pointer;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(74, 144, 217, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   pointer-events: auto;
 }
 
-/* Visual feedback when hovering over the speaker */
 .ipa-play-btn:hover {
-  background: #3a3a3a;
-  border-color: #666;
-  transform: scale(1.1); /* Slight enlargement */
+  transform: scale(1.12);
+  box-shadow: 0 4px 14px rgba(74, 144, 217, 0.65);
+  filter: brightness(1.15);
 }
 
-/* Visual feedback when clicking the speaker */
 .ipa-play-btn:active {
-  transform: scale(0.95); /* Button-press effect */
-  background: #444;
+  transform: scale(0.93);
+  box-shadow: 0 1px 4px rgba(74, 144, 217, 0.3);
+  filter: brightness(0.95);
 }
 
 /* Ensure the rest of the popup feels professional */

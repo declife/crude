@@ -5,78 +5,31 @@ let currentPopup = null;
  */
 document.addEventListener('dblclick', async (e) => {
   const selection = window.getSelection().toString().trim();
-  
-  // Only process pure English words
+
   if (!selection || !/^[a-zA-Z]+$/.test(selection)) return;
 
   const x = e.pageX;
   const y = e.pageY;
 
-  // FIX: Properly fetch user settings (accent preference) from storage
-  const settings = await chrome.storage.sync.get({ accent: 'us' });
-  const preferredAccent = settings.accent;
+  let preferredAccent = 'us';
+  try {
+    const settings = await chrome.storage.sync.get({ accent: 'us' });
+    preferredAccent = settings.accent;
+  } catch {
+    // storage unavailable — continue with default 'us'
+  }
 
-  // Send message to background script to fetch word data from API
-  chrome.runtime.sendMessage({ action: "fetchWord", word: selection }, (response) => {
-    if (response && response.success) {
-      showPopup(x, y, selection, response.data, preferredAccent);
-    }
-  });
+  try {
+    chrome.runtime.sendMessage({ action: "fetchWord", word: selection }, (response) => {
+      if (chrome.runtime.lastError) return;
+      if (response && response.success) {
+        showPopup(x, y, selection, response.data, preferredAccent);
+      }
+    });
+  } catch {
+    return;
+  }
 });
-
-/**
- * Simplifies technical IPA symbols into more intuitive characters.
- * This makes it easier for casual learners to grasp the pronunciation at a glance.
- */
-function simplifyIPA(ipa) {
-  if (!ipa || ipa === "No IPA") return "------";
-
-  // Remove the surrounding slashes /.../ if present
-  let simple = ipa.replace(/\//g, '');
-
-  const map = {
-    // Vowels & Diphthongs
-    'eɪ': 'ei',   // face -> feis
-    'aɪ': 'ai',   // price -> prais
-    'ɔɪ': 'oi',   // choice -> chois
-    'aʊ': 'au',   // mouth -> mauth
-    'əʊ': 'ou',   // goat -> gout
-    'oʊ': 'ou',   // goat (US)
-    'ɪə': 'ir',   // near
-    'eə': 'er',   // square
-    'ʊə': 'ur',   // cure
-    'ɒ':  'o',    // lot (UK)
-    'ɔː': 'or',   // thought
-    'ɑː': 'aa',   // palm
-    'uː': 'oo',   // goose
-    'iː': 'ee',   // fleece
-    'ɜː': 'ur',   // nurse
-    'æ':  'a',    // cat
-    'ɛ':  'e',    // dress
-
-    // Consonants
-    'ɹ':  'r',    // alveolar approximant -> standard r
-    'ɡ':  'g',    // single-story g
-    'ʃ':  'sh',   // shoe
-    'tʃ': 'ch',   // cherry
-    'ʒ':  'zh',   // measure
-    'dʒ': 'j',    // judge
-    'θ':  'th',   // thing
-    'ð':  'th',   // this
-    'ŋ':  'ng'    // sing
-  };
-
-  // Replace symbols based on the map
-  Object.keys(map).forEach(key => {
-    const regex = new RegExp(key, 'g');
-    simple = simple.replace(regex, map[key]);
-  });
-
-  // Remove stress marks (ˈ and ˌ) for the "Human" version to keep it clean
-  simple = simple.replace(/[ˈˌ]/g, '');
-
-  return `/${simple}/`;
-}
 
 // Improved extraction function
 function getBestPhonetic(data) {
@@ -90,6 +43,22 @@ function getBestPhonetic(data) {
   return "No IPA";
 }
 
+// Extract separate US and UK phonetics by inspecting audio URL hints
+function getPhoneticsByAccent(data) {
+  let us = null, uk = null;
+  for (const entry of data) {
+    if (entry.phonetics) {
+      for (const p of entry.phonetics) {
+        if (!p.text) continue;
+        if (!us && p.audio && p.audio.includes('-us.')) us = p.text;
+        if (!uk && p.audio && p.audio.includes('-uk.')) uk = p.text;
+      }
+    }
+  }
+  const fallback = getBestPhonetic(data);
+  return { us: us || fallback, uk: uk || fallback };
+}
+
 /**
  * Create and display the phonetic and definition popup
  */
@@ -97,14 +66,9 @@ function showPopup(x, y, word, data, accent) {
   if (currentPopup) currentPopup.remove();
 
   const entry = data[0];
-  
-  // 1. Get accurate IPA from API data
-  const rawIPA = getBestPhonetic(data);
-  
-  // 2. Generate human-friendly phonetic (requires the simplifyIPA function defined elsewhere)
-  const simplifiedIPA = typeof simplifyIPA === 'function' ? simplifyIPA(rawIPA) : rawIPA;
-  
-  // 3. Format the definitions (Word Meanings)
+  const phonetics = getPhoneticsByAccent(data);
+  let currentAccent = accent;
+
   const meaningsHtml = entry.meanings.slice(0, 2).map(m => `
     <div class="ipa-meaning-item">
       <span class="ipa-pos">${m.partOfSpeech}</span>
@@ -123,18 +87,23 @@ function showPopup(x, y, word, data, accent) {
         <div class="ipa-word-info">
           <div class="ipa-word">${entry.word}</div>
           <div class="ipa-symbol-stack">
-            <div class="ipa-row-easy">
-              <span class="ipa-symbol-easy">${simplifiedIPA}</span>
-              <small class="ipa-label">Human</small>
-            </div>
             <div class="ipa-row-raw">
-              <span class="ipa-symbol-raw">${rawIPA}</span>
+              <span class="ipa-symbol-raw"></span>
               <small class="ipa-label">IPA</small>
-              <span class="ipa-accent-tag">${accent.toUpperCase()}</span>
+              <div class="ipa-accent-toggle">
+                <button class="ipa-accent-btn" data-accent="us">US</button>
+                <button class="ipa-accent-btn" data-accent="uk">UK</button>
+              </div>
             </div>
           </div>
         </div>
-        <button class="ipa-play-btn" title="Play Pronunciation">🔊</button>
+        <button class="ipa-play-btn" title="Play Pronunciation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
       </div>
       <hr class="ipa-divider">
       <div class="ipa-meanings-list">
@@ -146,11 +115,28 @@ function showPopup(x, y, word, data, accent) {
   document.body.appendChild(popup);
   currentPopup = popup;
 
-  // Bind the local TTS engine to the play button
-  const btn = popup.querySelector('.ipa-play-btn');
-  btn.onclick = (e) => {
+  function renderPhonetics() {
+    const rawIPA = phonetics[currentAccent];
+    popup.querySelector('.ipa-symbol-raw').textContent = rawIPA;
+    popup.querySelectorAll('.ipa-accent-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.accent === currentAccent);
+    });
+  }
+
+  renderPhonetics();
+
+  popup.querySelectorAll('.ipa-accent-btn').forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      currentAccent = btn.dataset.accent;
+      try { chrome.storage.sync.set({ accent: currentAccent }); } catch {}
+      renderPhonetics();
+    };
+  });
+
+  popup.querySelector('.ipa-play-btn').onclick = (e) => {
     e.stopPropagation();
-    playLocalAudio(entry.word, accent);
+    playLocalAudio(entry.word, currentAccent);
   };
 }
 
