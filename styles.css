@@ -127,6 +127,36 @@
   filter: brightness(0.95);
 }
 
+/* Translation rows */
+.ipa-translations {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.ipa-trans-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.ipa-trans-lang {
+  font-size: 9px;
+  font-weight: bold;
+  color: #aaa;
+  background: #333;
+  padding: 1px 4px;
+  border-radius: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ipa-trans-text {
+  font-size: 13px;
+  color: #f0e6ff;
+}
+
 /* Ensure the rest of the popup feels professional */
 .ipa-helper-popup {
   user-select: none; /* Prevents accidental text selection while clicking buttons */

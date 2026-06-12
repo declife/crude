@@ -3,6 +3,19 @@ let currentPopup = null;
 /**
  * Listen for double-click events to trigger word lookup
  */
+function sendMsg(msg) {
+  return new Promise((resolve, reject) => {
+    try {
+      chrome.runtime.sendMessage(msg, (response) => {
+        if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
+        else resolve(response);
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
 document.addEventListener('dblclick', async (e) => {
   const selection = window.getSelection().toString().trim();
 
@@ -20,12 +33,13 @@ document.addEventListener('dblclick', async (e) => {
   }
 
   try {
-    chrome.runtime.sendMessage({ action: "fetchWord", word: selection }, (response) => {
-      if (chrome.runtime.lastError) return;
-      if (response && response.success) {
-        showPopup(x, y, selection, response.data, preferredAccent);
-      }
-    });
+    const [wordRes, transRes] = await Promise.all([
+      sendMsg({ action: "fetchWord", word: selection }),
+      sendMsg({ action: "fetchTranslations", word: selection })
+    ]);
+    if (wordRes && wordRes.success) {
+      showPopup(x, y, selection, wordRes.data, preferredAccent, transRes || { zh: '—', ja: '—' });
+    }
   } catch {
     return;
   }
@@ -62,7 +76,7 @@ function getPhoneticsByAccent(data) {
 /**
  * Create and display the phonetic and definition popup
  */
-function showPopup(x, y, word, data, accent) {
+function showPopup(x, y, word, data, accent, translations) {
   if (currentPopup) currentPopup.remove();
 
   const entry = data[0];
@@ -108,6 +122,17 @@ function showPopup(x, y, word, data, accent) {
       <hr class="ipa-divider">
       <div class="ipa-meanings-list">
         ${meaningsHtml}
+      </div>
+      <hr class="ipa-divider">
+      <div class="ipa-translations">
+        <div class="ipa-trans-row">
+          <span class="ipa-trans-lang">中文</span>
+          <span class="ipa-trans-text">${translations.zh}</span>
+        </div>
+        <div class="ipa-trans-row">
+          <span class="ipa-trans-lang">日本語</span>
+          <span class="ipa-trans-text">${translations.ja}</span>
+        </div>
       </div>
     </div>
   `;
